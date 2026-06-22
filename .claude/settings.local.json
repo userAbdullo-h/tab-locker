@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-ChildItem -Recurse \"D:/MyThings/codes/tab-locker/tablock\" | ForEach-Object { $_.FullName.Replace\\(\"D:\\\\MyThings\\\\codes\\\\tab-locker\\\\tablock\", \"tablock\"\\) })"
+    ]
+  }
+}

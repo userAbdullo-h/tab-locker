@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TabLock</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <span class="header-icon">&#128274;</span>
+      <span class="header-title">TabLock</span>
+    </div>
+    <label class="toggle" title="Enable / Disable TabLock">
+      <input type="checkbox" id="masterToggle" />
+      <span class="slider"></span>
+    </label>
+  </header>
+
+  <!-- Lock Now button -->
+  <div class="lock-now-wrap">
+    <button class="lock-now-btn" id="lockNowBtn">
+      <span>&#128274;</span> Lock this tab now
+    </button>
+    <div class="lock-now-msg" id="lockNowMsg"></div>
+  </div>
+
+  <!-- Tabs -->
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="sites">Sites</button>
+    <button class="tab-btn" data-tab="passcode">Passcode</button>
+    <button class="tab-btn" data-tab="settings">Settings</button>
+  </nav>
+
+  <!-- Sites panel -->
+  <section class="panel active" id="panel-sites">
+    <div class="add-row">
+      <input type="text" id="siteInput" placeholder="e.g. web.telegram.org" />
+      <button id="addSiteBtn" class="btn-primary">Add</button>
+    </div>
+    <div class="add-err" id="siteErr"></div>
+    <ul class="site-list" id="siteList"></ul>
+  </section>
+
+  <!-- Passcode panel -->
+  <section class="panel" id="panel-passcode">
+    <label class="field-label">New passcode</label>
+    <div class="pw-wrap">
+      <input type="password" id="pc1" placeholder="Min 4 characters" autocomplete="new-password" />
+      <button class="eye-btn" data-target="pc1">&#128065;</button>
+    </div>
+    <label class="field-label">Confirm passcode</label>
+    <div class="pw-wrap">
+      <input type="password" id="pc2" placeholder="Repeat passcode" autocomplete="new-password" />
+      <button class="eye-btn" data-target="pc2">&#128065;</button>
+    </div>
+    <button class="btn-primary full" id="savePcBtn">Save passcode</button>
+    <div class="pc-msg" id="pcMsg"></div>
+  </section>
+
+  <!-- Settings panel -->
+  <section class="panel" id="panel-settings">
+    <div class="settings-group">
+      <div class="settings-label">Re-lock mode</div>
+      <label class="radio-row">
+        <input type="radio" name="relock" value="reload" />
+        <span>
+          <strong>Every page load</strong>
+          <small>Lock screen appears on every navigation</small>
+        </span>
+      </label>
+      <label class="radio-row">
+        <input type="radio" name="relock" value="tab" />
+        <span>
+          <strong>When switching back</strong>
+          <small>Re-locks when you return to the tab</small>
+        </span>
+      </label>
+      <label class="radio-row">
+        <input type="radio" name="relock" value="once" />
+        <span>
+          <strong>Once per session</strong>
+          <small>Stays unlocked until browser closes</small>
+        </span>
+      </label>
+    </div>
+  </section>
+
+  <footer class="footer">TabLock v1.0.0</footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
