@@ -32,8 +32,8 @@
   "commands": {
     "lock-current-tab": {
       "suggested_key": {
-        "default": "Ctrl+Shift+L",
-        "mac": "Command+Shift+L"
+        "default": "Alt+L",
+        "mac": "Alt+L"
       },
       "description": "Lock the current tab immediately"
     }

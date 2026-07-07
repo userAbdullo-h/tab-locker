@@ -92,6 +92,26 @@ siteList.addEventListener("click", async (e) => {
 addSiteBtn.addEventListener("click", addSite);
 siteInput.addEventListener("keydown", (e) => { if (e.key === "Enter") addSite(); });
 
+const addCurrentBtn = document.getElementById("addCurrentBtn");
+addCurrentBtn.addEventListener("click", async () => {
+  siteErr.textContent = "";
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (!tab?.url || !/^https?:\/\//i.test(tab.url)) {
+    siteErr.textContent = "This page can't be locked (e.g. chrome:// URLs).";
+    return;
+  }
+  const host = normalizeHost(tab.url);
+  if (!host || host.length < 3 || !host.includes(".")) {
+    siteErr.textContent = "Could not detect a valid hostname for this tab.";
+    return;
+  }
+  const { sites } = await load();
+  if (sites.includes(host)) { siteErr.textContent = "Already in the list."; return; }
+  sites.push(host);
+  await save({ sites });
+  renderSites(sites);
+});
+
 async function addSite() {
   siteErr.textContent = "";
   const raw = siteInput.value.trim();

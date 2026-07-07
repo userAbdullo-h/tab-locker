@@ -40,6 +40,7 @@
       <input type="text" id="siteInput" placeholder="e.g. web.telegram.org" />
       <button id="addSiteBtn" class="btn-primary">Add</button>
     </div>
+    <button class="btn-secondary full" id="addCurrentBtn">+ Add current site</button>
     <div class="add-err" id="siteErr"></div>
     <ul class="site-list" id="siteList"></ul>
   </section>
@@ -83,6 +84,13 @@
         <span>
           <strong>Once per session</strong>
           <small>Stays unlocked until browser closes</small>
+        </span>
+      </label>
+      <label class="radio-row">
+        <input type="radio" name="relock" value="app" />
+        <span>
+          <strong>When switching apps</strong>
+          <small>Re-locks when the browser loses focus to another app</small>
         </span>
       </label>
     </div>

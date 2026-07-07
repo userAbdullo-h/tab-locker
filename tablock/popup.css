@@ -211,6 +211,21 @@ body {
 .btn-primary:hover { background: #6d28d9; }
 .btn-primary.full { width: 100%; padding: 10px; font-size: 14px; margin-top: 4px; }
 
+.btn-secondary {
+  padding: 8px 16px;
+  background: transparent;
+  border: 1px dashed #3f3f46;
+  border-radius: 7px;
+  color: #a1a1aa;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+.btn-secondary:hover { border-color: #7c3aed; color: #a78bfa; }
+.btn-secondary.full { width: 100%; padding: 8px; }
+
 /* Footer */
 .footer {
   text-align: center;

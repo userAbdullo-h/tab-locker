@@ -150,8 +150,11 @@
       const hash = await sha256(input.value);
       if (hash === passcodeHash) {
         removeOverlay();
-        // "once" mode: tell background this tab is unlocked
-        if (!manual) {
+        if (manual) {
+          // Clear the persisted manual lock so a reload doesn't re-lock it.
+          chrome.runtime.sendMessage({ type: "CLEAR_MANUAL_LOCK" });
+        } else {
+          // "once" mode: tell background this tab is unlocked
           const { relockMode } = await chrome.storage.local.get("relockMode");
           if (relockMode === "once") {
             chrome.runtime.sendMessage({ type: "SET_ONCE_UNLOCKED" });
@@ -193,8 +196,17 @@
       "relockMode",
     ]);
 
-    if (!data.enabled) return;
     if (!data.passcodeHash) return;
+
+    // A manual "Lock this tab now" persists across reloads until unlocked,
+    // independent of the enabled toggle and site list.
+    const manualResp = await chrome.runtime.sendMessage({ type: "CHECK_MANUAL_LOCK" });
+    if (manualResp?.locked) {
+      showOverlay(true);
+      return;
+    }
+
+    if (!data.enabled) return;
 
     const pageHost = location.hostname.toLowerCase();
     const sites = data.sites || [];
@@ -217,34 +229,58 @@
     checkAndLock();
   }
 
-  // "tab" mode: re-lock when tab becomes visible again after being hidden
+  // Shared re-lock check for the "tab" and "app" modes: only acts if the
+  // stored relockMode matches requiredMode, the site is on the list, and the
+  // tab isn't already locked.
+  async function relockIfNeeded(requiredMode) {
+    if (overlayEl) return; // already locked
+
+    const data = await chrome.storage.local.get([
+      "relockMode",
+      "enabled",
+      "passcodeHash",
+      "sites",
+    ]);
+    if (!data.enabled || !data.passcodeHash || data.relockMode !== requiredMode) return;
+
+    const pageHost = location.hostname.toLowerCase();
+    const matched = (data.sites || []).some((s) => hostnameMatches(pageHost, s));
+    if (matched) showOverlay(false);
+  }
+
+  // "tab" mode: re-lock when this tab becomes visible again after being
+  // hidden (switching browser tabs, un-minimizing, etc).
   let wasHidden = document.hidden;
-  document.addEventListener("visibilitychange", async () => {
+  document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       wasHidden = true;
       return;
     }
     if (!wasHidden) return;
     wasHidden = false;
+    relockIfNeeded("tab");
+  });
 
-    const { relockMode, enabled, passcodeHash } = await chrome.storage.local.get([
-      "relockMode",
-      "enabled",
-      "passcodeHash",
-    ]);
-    if (!enabled || !passcodeHash || relockMode !== "tab") return;
-    if (overlayEl) return; // already locked
-
-    const pageHost = location.hostname.toLowerCase();
-    const { sites } = await chrome.storage.local.get("sites");
-    const matched = (sites || []).some((s) => hostnameMatches(pageHost, s));
-    if (matched) showOverlay(false);
+  // "app" mode: re-lock when the browser window regains OS focus after
+  // losing it to another application. visibilitychange above does NOT
+  // reliably fire for this case — a tab can stay "visible" while the OS
+  // focus moves to another app, so alt-tabbing away and back wouldn't
+  // trigger a re-lock without this separate blur/focus listener.
+  let wasBlurred = false;
+  window.addEventListener("blur", () => {
+    wasBlurred = true;
+  });
+  window.addEventListener("focus", () => {
+    if (!wasBlurred) return;
+    wasBlurred = false;
+    relockIfNeeded("app");
   });
 
   // Message listener: LOCK_NOW from popup or background command
   chrome.runtime.onMessage.addListener((msg) => {
     if (msg.type === "LOCK_NOW") {
       showOverlay(true);
+      chrome.runtime.sendMessage({ type: "SET_MANUAL_LOCK" });
     }
   });
 })();
